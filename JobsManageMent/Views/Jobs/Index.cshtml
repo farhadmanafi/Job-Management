@@ -1,0 +1,68 @@
+﻿@model List<JobsManageMent.Models.JobEntity>
+
+@{
+    ViewData["Title"] = "Job Management";
+}
+
+<h2>Job Management</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Job Name</th>
+            <th>Cron Expression</th>
+            <th>Enabled</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var job in Model)
+        {
+            <tr>
+                <td>@job.Name</td>
+                <td>
+                    <input type="text" value="@job.CronExpression" class="form-control" id="cron-@job.Id" />
+                </td>
+                <td>
+                    <input type="checkbox" id="enabled-@job.Id" @(job.IsEnabled ? "checked" : "") />
+                </td>
+                <td>@job.Description</td>
+                <td>
+                    <button class="btn btn-primary" onclick="updateJob(@job.Id)">Save</button>
+                    <button class="btn btn-success" onclick="runJobNow(@job.Id)">Run Now</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+<script>
+            function updateJob(id) {
+            var cron = $('#cron-' + id).val();
+            var enabled = $('#enabled-' + id).is(':checked');
+
+            $.ajax({
+                url: '/Jobs/UpdateJob',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ Id: id, CronExpression: cron, IsEnabled: enabled }),
+                success: function() { alert('Job updated'); },
+                error: function() { alert('Error'); }
+            });
+        }
+
+        function runJobNow(id) {
+            $.ajax({
+                url: '/Jobs/RunJobNow',
+                type: 'POST',
+                data: { id: id },
+                success: function() { alert('Job triggered'); },
+                error: function() { alert('Error'); }
+            });
+        }
+
+</script>
+}
